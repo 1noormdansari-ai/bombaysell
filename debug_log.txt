@@ -1,0 +1,11 @@
+Array
+(
+    [company_name] => noooo
+    [generated_code] => 130
+    [company_category] => स्वतंत्र
+    [company_contact] => 
+    [company_mobile] => 
+    [company_email] => 
+    [company_address] => 
+    [action] => save
+)

@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en" >
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;500;600&display=swap" rel="stylesheet">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bombay Sell | Multi-Image Slider</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+  
+    /* Container and slider styling */
+    .slider-container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      position: relative;
+      border: 2px solid #3b82f6; /* Tailwind blue-500 */
+      border-radius: 12px;
+      overflow: hidden;
+      background: white;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .slides-wrapper {
+      display: flex;
+      transition: transform 0.5s ease-in-out;
+      will-change: transform;
+    }
+
+    .slide {
+      flex: 0 0 33.3333%; /* डेस्कटॉप पर 3 स्लाइड */
+      padding: 1rem;
+      box-sizing: border-box;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .slide img {
+      max-height: 200px;
+      width: auto;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+      border: 1.5px solid #60a5fa; /* Tailwind blue-400 */
+      object-fit: contain;
+    }
+
+    /* Arrows */
+    .arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(59, 130, 246, 0.7);
+      color: white;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      font-size: 24px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 10;
+    }
+    .arrow:hover {
+      background: rgba(59, 130, 246, 1);
+    }
+    .slider-container:hover .arrow {
+      opacity: 1;
+    }
+    .arrow-left {
+      left: 10px;
+    }
+    .arrow-right {
+      right: 10px;
+    }
+
+    /* Dots */
+    .dots {
+      display: flex;
+      justify-content: center;
+      padding: 1rem 0;
+      gap: 8px;
+    }
+    .dot {
+      width: 12px;
+      height: 12px;
+      background: #bfdbfe;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    .dot.active {
+      background: #3b82f6;
+      box-shadow: 0 0 8px #3b82f6;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1200px) {
+      .slider-container {
+        max-width: 100%;
+        margin: 1.5rem auto;
+      }
+    }
+    @media (max-width: 768px) {
+      .slide {
+        flex: 0 0 50%; /* टैबलेट पर 2 स्लाइड */
+      }
+      .slide img {
+        max-height: 150px;
+      }
+    }
+    @media (max-width: 480px) {
+      .slide {
+        flex: 0 0 100%; /* मोबाइल पर 1 स्लाइड */
+      }
+      .slide img {
+        max-height: 150px;
+      }
+    }
+
+    /* Header styling with white bg for menu and search */
+    header {
+      background: white !important;
+    }
+    header input[type="search"] {
+      background: white !important;
+    }
+
+    /* Splash message styling */
+    #splashMessage {
+      padding: 12px 20px;
+      background: linear-gradient(135deg, #60a5fa, #2563eb);
+      color: white;
+      font-weight: 700;
+      border-radius: 10px;
+      margin-top: 12px;
+      text-align: center;
+      font-size: 1.25rem;
+      box-shadow: 0 0 15px rgba(37, 99, 235, 0.7);
+      animation: fadeIn 1.5s;
+      position: relative;
+      overflow: visible;
+      z-index: 20;
+    }
+
+    /* Fireworks container */
+    #fireworks {
+      position: absolute;
+      top: -60px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 160px;
+      height: 60px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Firework circle */
+    .firework {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, #f59e0b 0%, transparent 70%);
+      animation: fireworkAnim 700ms ease-out forwards;
+      opacity: 0;
+    }
+
+    @keyframes fireworkAnim {
+      0% {
+        transform: scale(0.3);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1.5);
+        opacity: 0;
+      }
+    }
+
+    /* Fade in animation */
+    @keyframes fadeIn {
+      from {opacity: 0;}
+      to {opacity: 1;}
+    }
+
+    /* नीचे टेक्स्ट */
+    #splashFooter {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: #2563eb;
+      font-weight: 600;
+      text-align: center;
+      user-select: none;
+      font-family: 'Teko', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-gray-100">
+
+  <!-- Header -->
+  <header class="bg-white shadow-md sticky top-0 z-50 w-full px-6 py-4">
+  <div class="flex items-center justify-between flex-wrap max-w-full mx-auto">
+    <!-- Left side: Logo + Slogan -->
+    <div class="flex flex-col">
+      <div class="text-xl font-bold text-blue-700">बॉम्बे सेल</div>
+      <div class="text-xs text-gray-500">Your trusted shopping partner</div>
+      <div class="mt-1 text-sm font-semibold text-gray-700">
+          ऑनलाइन ऑर्डर करें, खरीदे जब मन करे
+      </div>
+    </div>
+
+    <!-- Middle: Search -->
+    <div class="flex-grow mx-4 max-w-full">
+      <div class="flex flex-col">
+        <div class="flex items-center border border-gray-300 rounded-full bg-blue-50 shadow-sm px-4 py-2">
+          <input
+            type="search"
+            placeholder="Search for products"
+            class="flex-grow outline-none text-sm bg-transparent"
+          />
+          <button class="text-gray-500 ml-2 hover:text-blue-600 text-lg">🔍</button>
+        </div>
+
+        <!-- Splash message below search bar -->
+        <div id="splashContainer" style="position: relative;">
+          <div id="splashMessage">
+            🎉 खरीदारी का नया अंदाज़ - ऑनलाइन ऑर्डर करें, खरीदे जब मन करे! 🎉
+            <div id="fireworks"></div>
+          </div>
+          <div id="splashFooter">जल्दी आ रहा है आपके शहर में, आपके गांव में</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right side: Buttons -->
+    <nav class="flex items-center space-x-4 text-gray-800 text-sm font-semibold flex-wrap">
+      <button class="hover:text-blue-600"><a href="log.php">😊 Login</a></button>
+      <button class="hover:text-blue-600">🛒 Cart</button>
+      <button class="hover:text-blue-600">🤝 Sathi Bano</button>
+      <div class="relative group">
+        <button class="text-2xl font-bold focus:outline-none">⋮</button>
+        <div
+          class="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded shadow-md opacity-0 group-hover:opacity-100 transition-opacity duration-300 invisible group-hover:visible z-20"
+        >
+          <a href="#" class="block px-4 py-2 hover:bg-gray-100">Notification</a>
+          <a href="#" class="block px-4 py-2 hover:bg-gray-100">24x7 Customer Care</a>
+          <a href="#" class="block px-4 py-2 hover:bg-gray-100">Advertisement</a>
+          <a href="#" class="block px-4 py-2 hover:bg-gray-100">Download App</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+        
+        
+
+  <!-- Slider Section -->
+  <section class="slider-container">
+    <div class="slides-wrapper" id="slidesWrapper">
+<div class="slide"><img src="allimg/homepage/mug1.jpg" alt="Mug 1" /></div>
+    <div class="slide"><img src="allimg/homepage/bottle1.jpg" alt="Bottle 1" /></div>
+    <div class="slide"><img src="allimg/homepage/container1.jpg" alt="Container 1" /></div>
+    <div class="slide"><img src="allimg/homepage/storage1.jpg" alt="Storage 1" /></div>
+    <div class="slide"><img src="allimg/homepage/pan1.jpg" alt="Pan 1" /></div>
+    <div class="slide"><img src="allimg/homepage/basin1.jpg" alt="Basin 1" /></div>
+    <div class="slide"><img src="allimg/homepage/tray1.jpg" alt="Tray 1" /></div>
+    <div class="slide"><img src="allimg/homepage/jar1.jpg" alt="Jar 1" /></div>
+    <div class="slide"><img src="allimg/homepage/scoop1.jpg" alt="Scoop 1" /></div>
+    <div class="slide"><img src="allimg/homepage/bucket2.jpg" alt="Bucket 2" /></div>
+  </div>
+
+  <!-- Navigation Arrows -->
+  <div class="arrow arrow-left" id="prevBtn" title="Previous">&#8592;</div>
+  <div class="arrow arrow-right" id="nextBtn" title="Next">&#8594;</div>
+
+  <!-- Dots -->
+  <div class="dots" id="dotsContainer"></div>
+</section>
+
+<!-- Promotion Banner Section -->
+<section class="max-w-screen-md mx-auto bg-yellow-100 rounded-md shadow-md p-4 mt-8 mb-8 text-center relative overflow-hidden">
+  <!-- Fireworks animation container -->
+  <canvas id="fireworksCanvas" class="absolute top-0 left-0 w-full h-full pointer-events-none"></canvas>
+
+  <h2 class="text-2xl font-extrabold text-yellow-700 mb-2">🔥 जल्दी आ रहा है आपके शहर में, आपके गांव में! 🔥</h2>
+  <p class="text-lg text-yellow-800 italic">
+    ऑनलाइन खरीदारी का नया अंदाज, अब बस एक क्लिक की दूरी पर!
+  </p>
+</section>
+
+
+<!-- Coming Soon Section -->
+<section
+  class="mt-12 text-center p-6 bg-white shadow-inner rounded-md max-w-screen-md mx-auto"
+>
+  <h2 class="text-3xl font-bold text-yellow-600 animate-pulse">🚧 Coming Soon 🚧</h2>
+  <p class="mt-4 text-xl font-semibold text-blue-700">बॉम्बे सेल</p>
+  <p class="mt-2 text-gray-600 italic">
+    "ऑनलाइन ऑर्डर करें, खरीदे जब मन करे"
+  </p>
+  <div class="mt-6 text-sm text-gray-400">© 2025 Bombay Sell | All rights reserved</div>
+</section>
+
+ <script>
+  // स्लाइड्स के कंटेनर को पकड़ना
+  const slidesWrapper = document.getElementById('slidesWrapper');
+  // सभी स्लाइड एलिमेंट्स को लेना
+  const slides = slidesWrapper.children;
+  // कुल स्लाइड्स की संख्या
+  const totalSlides = slides.length;
+
+  // नेविगेशन के लिए बटन
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  // डॉट्स कंटेनर जहां इंडिकेटर डॉट्स दिखेंगे
+  const dotsContainer = document.getElementById('dotsContainer');
+
+  // वर्तमान स्लाइड का इंडेक्स
+  let currentIndex = 0;
+  // एक समय में कितनी स्लाइड्स दिखानी हैं (डेस्कटॉप पर 3)
+  let slidesToShow = 3;
+  // हर स्लाइड की चौड़ाई (पिक्सेल में)
+  let slideWidth = 0;
+
+  // स्लाइड की चौड़ाई सेट करने और रिस्पॉन्सिव बनाने वाली फंक्शन
+  function updateSlideWidth() {
+    // स्लाइडर कंटेनर की चौड़ाई पता करो
+    const containerWidth = document.querySelector('.slider-container').clientWidth;
+
+    // स्क्रीन साइज़ के हिसाब से स्लाइड्स की संख्या बदलो
+    if (window.innerWidth < 480) {
+      slidesToShow = 1;  // मोबाइल पर 1 स्लाइड
+    } else if (window.innerWidth < 768) {
+      slidesToShow = 2;  // टैबलेट पर 2 स्लाइड
+    } else {
+      slidesToShow = 3;  // डेस्कटॉप पर 3 स्लाइड
+    }
+
+    // हर स्लाइड की चौड़ाई कंटेनर की चौड़ाई / स्लाइड्स की संख्या
+    slideWidth = containerWidth / slidesToShow;
+
+    // सभी स्लाइड एलिमेंट्स की चौड़ाई सेट करो
+    for (let slide of slides) {
+      slide.style.minWidth = slideWidth + 'px';
+    }
+  }
+
+  // स्लाइड दिखाने की फंक्शन (किस इंडेक्स से शुरू करनी है)
+  function showSlide(index) {
+    // अगर इंडेक्स 0 से कम हो तो लास्ट स्लाइड्स पर आ जाओ
+    if (index < 0) {
+      currentIndex = totalSlides - slidesToShow;
+    } 
+    // अगर इंडेक्स ज़्यादा हो तो पहली स्लाइड पर वापस आ जाओ
+    else if (index > totalSlides - slidesToShow) {
+      currentIndex = 0;
+    } 
+    // अन्यथा सामान्य रूप से इंडेक्स सेट करो
+    else {
+      currentIndex = index;
+    }
+
+    // स्लाइड्स को लेफ्ट में ट्रांसलेट करो जिससे स्लाइड दिखे
+    slidesWrapper.style.transform = `translateX(-${currentIndex * slideWidth}px)`;
+
+    // डॉट्स को अपडेट करो ताकि दिखे कौन सी स्लाइड एक्टिव है
+    updateDots();
+  }
+
+  // डॉट्स क्रिएट करने वाली फंक्शन
+  function createDots() {
+    dotsContainer.innerHTML = '';  // पहले डॉट्स साफ कर दो
+    // डॉट्स की संख्या (कुल स्लाइड्स - दिखने वाली स्लाइड्स + 1)
+    const dotsCount = totalSlides - slidesToShow + 1;
+
+    for (let i = 0; i < dotsCount; i++) {
+      const dot = document.createElement('div'); // डॉट के लिए div बनाओ
+      dot.classList.add('dot'); // डॉट का css क्लास लगाओ
+
+      // पहला डॉट एक्टिव बनाओ
+      if (i === 0) dot.classList.add('active');
+
+      // डॉट पर क्लिक करने पर स्लाइड दिखाओ
+      dot.addEventListener('click', () => {
+        showSlide(i);
+        resetAutoSlide();  // ऑटो स्लाइड रीसेट करो ताकि यूजर कंट्रोल में रहे
+      });
+
+      // डॉट को डॉट्स कंटेनर में जोड़ो
+      dotsContainer.appendChild(dot);
+    }
+  }
+
+  // डॉट्स को अपडेट करने वाली फंक्शन (एक्टिव डॉट दिखाना)
+  function updateDots() {
+    const dots = dotsContainer.children;
+    for (let i = 0; i < dots.length; i++) {
+      // अगर i वर्तमान इंडेक्स के बराबर है तो एक्टिव क्लास लगाओ वरना हटाओ
+      dots[i].classList.toggle('active', i === currentIndex);
+    }
+  }
+
+  // पिछले बटन पर क्लिक होने पर
+  prevBtn.addEventListener('click', () => {
+    showSlide(currentIndex - 1);  // पिछली स्लाइड दिखाओ
+    resetAutoSlide();              // ऑटो स्लाइड को रीसेट करो
+  });
+
+  // अगले बटन पर क्लिक होने पर
+  nextBtn.addEventListener('click', () => {
+    showSlide(currentIndex + 1);  // अगली स्लाइड दिखाओ
+    resetAutoSlide();              // ऑटो स्लाइड को रीसेट करो
+  });
+
+  // ऑटो स्लाइडिंग के लिए टाइमर
+  let autoSlideInterval;
+
+  // ऑटो स्लाइड शुरू करने की फंक्शन (5 सेकंड बाद स्लाइड बदले)
+  function startAutoSlide() {
+    autoSlideInterval = setInterval(() => {
+      showSlide(currentIndex + 1);
+    }, 5000);
+  }
+
+  // ऑटो स्लाइड को रीसेट करने की फंक्शन (जब यूजर इंटरैक्ट करे)
+  function resetAutoSlide() {
+    clearInterval(autoSlideInterval);
+    startAutoSlide();
+  }
+
+  // जब विंडो रिसाइज़ हो तो स्लाइड चौड़ाई अपडेट करो और दिखाओ
+  window.addEventListener('resize', () => {
+    updateSlideWidth();
+    showSlide(currentIndex);
+  });
+
+  // पेज लोड होते ही ये फंक्शन चलाओ - शुरुआत करो
+  updateSlideWidth();
+  createDots();
+  showSlide(0);
+  startAutoSlide();
+</script>
+
+<script>
+  // सिंपल fireworks animation on canvas
+  const canvas = document.getElementById('fireworksCanvas');
+  const ctx = canvas.getContext('2d');
+  let cw, ch;
+
+  function resize() {
+    cw = canvas.width = canvas.clientWidth;
+    ch = canvas.height = canvas.clientHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  class Particle {
+    constructor(x, y, color) {
+      this.x = x;
+      this.y = y;
+      this.color = color;
+      this.radius = Math.random() * 2 + 1;
+      this.alpha = 1;
+      this.speedX = (Math.random() - 0.5) * 5;
+      this.speedY = (Math.random() - 0.5) * 5;
+      this.gravity = 0.05;
+    }
+    update() {
+      this.x += this.speedX;
+      this.y += this.speedY + this.gravity;
+      this.alpha -= 0.02;
+      this.radius *= 0.96;
+    }
+    draw() {
+      ctx.save();
+      ctx.globalAlpha = this.alpha;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+      ctx.fillStyle = this.color;
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  let particles = [];
+
+  function createFireworks() {
+    let x = Math.random() * cw;
+    let y = Math.random() * ch / 2; // ऊपर के आधे क्षेत्र में
+    let colors = ['#facc15', '#f87171', '#34d399', '#60a5fa', '#fbbf24'];
+    for (let i = 0; i < 20; i++) {
+      particles.push(new Particle(x, y, colors[Math.floor(Math.random() * colors.length)]));
+    }
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, cw, ch);
+    particles.forEach((p, i) => {
+      p.update();
+      p.draw();
+      if (p.alpha <= 0) particles.splice(i, 1);
+    });
+    if (particles.length < 50) {
+      createFireworks();
+    }
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+</script>
+
+</body>
+</html>
